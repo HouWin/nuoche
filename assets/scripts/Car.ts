@@ -1,4 +1,4 @@
-import { Component, Enum, Node, Vec2, Vec3, _decorator, tween, Tween } from 'cc';
+import { Color, Component, Enum, Node, Sprite, Vec2, Vec3, _decorator, tween, Tween } from 'cc';
 import { GameColor, VehicleState } from './GameEnums';
 import type { VehicleLevelData } from './LevelConfig';
 
@@ -119,6 +119,18 @@ export class Car extends Component {
             return false;
         }
 
+        const sprite = this.node.getComponent(Sprite);
+        if (!sprite) {
+            console.error(`[Car] 车辆 "${data.id}" 的节点缺少 Sprite 组件。`);
+            return false;
+        }
+
+        const spriteColor = this.getColorTint(data.color);
+        if (!spriteColor) {
+            console.error(`[Car] 车辆 "${data.id}" 的颜色配置无效。`);
+            return false;
+        }
+
         this.vehicleId = data.id;
         this.color = data.color;
         this.capacity = data.capacity;
@@ -128,6 +140,7 @@ export class Car extends Component {
         this._mapNode = mapNode;
         this._onSelected = onSelected;
         this._onDestroyed = onDestroyed;
+        sprite.color = spriteColor;
         this.node.setPosition(this.mapLocalPointToParent(this._route[0]));
         this._initialized = true;
         return true;
@@ -262,5 +275,24 @@ export class Car extends Component {
             mapNode.worldMatrix,
         );
         return parent.inverseTransformPoint(new Vec3(), worldPosition);
+    }
+
+    private getColorTint(color: GameColor): Color | null {
+        switch (color) {
+            case GameColor.Red:
+                return new Color(235, 64, 70, 255);
+            case GameColor.Blue:
+                return new Color(60, 125, 230, 255);
+            case GameColor.Yellow:
+                return new Color(250, 205, 55, 255);
+            case GameColor.Green:
+                return new Color(65, 180, 100, 255);
+            case GameColor.Purple:
+                return new Color(155, 90, 205, 255);
+            case GameColor.Orange:
+                return new Color(245, 145, 50, 255);
+            default:
+                return null;
+        }
     }
 }
