@@ -175,8 +175,12 @@ export class PassengerQueueManager extends Component {
     }
 
     private layoutQueue(): void {
+        const count = this._queue.length;
+        const totalWidth = Math.max(0, count - 1) * this.passengerSpacing;
+
         this._queue.forEach((passenger, index) => {
-            passenger.node.setPosition(new Vec3(index * this.passengerSpacing, 0, 0));
+            const x = index * this.passengerSpacing - totalWidth / 2;
+            passenger.node.setPosition(new Vec3(x, 0, 0));
         });
     }
 
