@@ -1,5 +1,6 @@
 import { Component, instantiate, Node, Prefab, Vec3, _decorator } from 'cc';
 import { Car } from './Car';
+import { CarManager } from './CarManager';
 import { GameEvents, GameEventType } from './GameEvents';
 import type { GameEventPayloadMap } from './GameEvents';
 import { Passenger } from './Passenger';
@@ -18,6 +19,9 @@ export class PassengerQueueManager extends Component {
     @property({ type: Node, tooltip: '乘客显示队列的父节点' })
     public queueRoot: Node | null = null;
 
+    @property({ type: CarManager, tooltip: '用于按车辆 ID 查询已停靠车辆的 CarManager' })
+    public carManager: CarManager | null = null;
+
     @property({ tooltip: '相邻乘客在 queueRoot 本地坐标中的水平间距' })
     public passengerSpacing = 80;
 
@@ -31,6 +35,7 @@ export class PassengerQueueManager extends Component {
 
     protected onLoad(): void {
         GameEvents.on(GameEventType.LevelReady, this.handleLevelReady, this);
+        GameEvents.on(GameEventType.VehicleParked, this.handleVehicleParked, this);
     }
 
     protected onDestroy(): void {
@@ -147,6 +152,26 @@ export class PassengerQueueManager extends Component {
         payload: GameEventPayloadMap[GameEventType.LevelReady],
     ): void {
         this.initializeQueue(payload.levelConfig);
+    }
+
+    private handleVehicleParked(
+        payload: GameEventPayloadMap[GameEventType.VehicleParked],
+    ): void {
+        const carManager = this.carManager;
+        if (!carManager) {
+            console.error('[PassengerQueueManager] 请绑定 CarManager。');
+            return;
+        }
+
+        const vehicle = carManager.getCar(payload.vehicleId);
+        if (!vehicle) {
+            console.error(`[PassengerQueueManager] 找不到车辆 "${payload.vehicleId}"。`);
+            return;
+        }
+
+        while (this.tryBoardNextPassenger(vehicle)) {
+            // 每次成功后重新读取队首，保持 FIFO。
+        }
     }
 
     private layoutQueue(): void {

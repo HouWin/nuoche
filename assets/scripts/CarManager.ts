@@ -64,7 +64,12 @@ export class CarManager extends Component {
     public departCar(vehicleId: string): boolean {
         const car = this._cars.get(vehicleId);
         const parkingManager = this.parkingManager;
-        if (!car || car.state !== VehicleState.Parked || !parkingManager) {
+        if (
+            !car
+            || car.state !== VehicleState.Parked
+            || car.remainingCapacity > 0
+            || !parkingManager
+        ) {
             return false;
         }
 
